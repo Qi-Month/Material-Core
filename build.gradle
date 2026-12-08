@@ -189,6 +189,7 @@ publishing {
 	publications {
 		mavenJava(MavenPublication) {
 			artifactId = "material-core"
+			version = "${minecraft_version}-${mod_version}"
 			from components.java
 		}
 	}
