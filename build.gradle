@@ -13,6 +13,7 @@ buildscript {
 plugins {
 	id 'eclipse'
 	id 'idea'
+	id 'maven-publish'
 	id 'net.minecraftforge.gradle' version '[6.0.16,6.2)'
 	id 'org.parchmentmc.librarian.forgegradle' version '1.+'
 }
@@ -177,21 +178,26 @@ tasks.withType(JavaCompile).configureEach {
 	options.compilerArgs << "-parameters"
 }
 
+// 发布凭据从 local.properties 读取, 该文件不入库
+def publishProperties = new Properties()
+def publishPropertiesFile = file("local.properties")
+if (publishPropertiesFile.exists()) {
+	publishPropertiesFile.withInputStream { publishProperties.load(it) }
+}
+
 publishing {
 	publications {
 		mavenJava(MavenPublication) {
 			artifactId = mod_id
 			from components.java
-
-			artifact(tasks.named("devJar"))
 		}
 	}
 	repositories {
 		maven {
 			url = "https://maven.lirxowo.com/releases"
 			credentials {
-				username = findProperty("reposiliteUser")
-				password = findProperty("reposilitePassword")
+				username = publishProperties.getProperty("reposiliteUser", findProperty("reposiliteUser") as String)
+				password = publishProperties.getProperty("reposilitePassword", findProperty("reposilitePassword") as String)
 			}
 		}
 		mavenLocal()
