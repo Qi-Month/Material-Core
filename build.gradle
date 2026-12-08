@@ -188,7 +188,7 @@ if (publishPropertiesFile.exists()) {
 publishing {
 	publications {
 		mavenJava(MavenPublication) {
-			artifactId = mod_id
+			artifactId = "material-core"
 			from components.java
 		}
 	}
