@@ -34,7 +34,12 @@ public class MaterialAssets {
 	private String createPackMeta() {
 		JsonObject pack = new JsonObject();
 		pack.addProperty("pack_format", 15);
-		pack.addProperty("description", "Material Core materials");
+
+		JsonObject description = new JsonObject();
+		description.addProperty("translate", "resourcePack.material_core.material");
+		description.addProperty("fallback", "Material Core materials");
+
+		pack.add("description", description);
 
 		JsonObject root = new JsonObject();
 		root.add("pack", pack);

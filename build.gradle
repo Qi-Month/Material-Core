@@ -28,6 +28,7 @@ base {
 
 java {
 	toolchain.languageVersion = JavaLanguageVersion.of(17)
+	withSourcesJar()
 }
 
 minecraft {
@@ -174,4 +175,25 @@ tasks.withType(JavaCompile).configureEach {
 	 * static loadResource(path: string): ResourceLocation;
 	 */
 	options.compilerArgs << "-parameters"
+}
+
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			artifactId = mod_id
+			from components.java
+
+			artifact(tasks.named("devJar"))
+		}
+	}
+	repositories {
+		maven {
+			url = "https://maven.lirxowo.com/releases"
+			credentials {
+				username = findProperty("reposiliteUser")
+				password = findProperty("reposilitePassword")
+			}
+		}
+		mavenLocal()
+	}
 }
