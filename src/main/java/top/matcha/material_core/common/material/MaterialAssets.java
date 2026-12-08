@@ -129,8 +129,9 @@ public class MaterialAssets {
 	}
 
 	private void name(String key, ResourceLocation id) {
-		LANG.computeIfAbsent(id.getNamespace(), namespace -> new LinkedHashMap<>())
-				.putIfAbsent(key, defaultName(id.getPath()));
+		LANG.computeIfAbsent(id.getNamespace(), (namespace) -> {
+			return new LinkedHashMap<>();
+		}).putIfAbsent(key, defaultName(id.getPath()));
 	}
 
 	public String defaultName(String path) {

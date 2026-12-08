@@ -66,7 +66,9 @@ public class MaterialRegistrar {
 	public void registerItem(MaterialDefinition material, IMaterialType type) {
 		ResourceLocation id = material.id(type);
 
-		MaterialRegistration.add(Registries.ITEM, id, () -> type.createItem(material));
+		MaterialRegistration.add(Registries.ITEM, id, () -> {
+			return type.createItem(material);
+		});
 		MaterialAssets.itemModel(material, type);
 		MaterialAssets.itemName(id);
 	}
@@ -77,7 +79,9 @@ public class MaterialRegistrar {
 				.strength(material.getHardness(), material.getResistance())
 				.sound(blockSound(material)));
 
-		MaterialRegistration.add(Registries.BLOCK, id, () -> block);
+		MaterialRegistration.add(Registries.BLOCK, id, () -> {
+			return block;
+		});
 		MaterialRegistration.add(Registries.ITEM, id, () -> {
 			return new BlockItem(block, new Item.Properties());
 		});
@@ -107,10 +111,13 @@ public class MaterialRegistrar {
 		AtomicReference<ForgeFlowingFluid.Flowing> flowing = new AtomicReference<>();
 		AtomicReference<Item> bucket = new AtomicReference<>();
 
-		ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(() -> fluidType, still::get, flowing::get)
-				.bucket(bucket::get);
+		ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(() -> {
+			return fluidType;
+		}, still::get, flowing::get).bucket(bucket::get);
 
-		MaterialRegistration.add(ForgeRegistries.Keys.FLUID_TYPES, id, () -> fluidType);
+		MaterialRegistration.add(ForgeRegistries.Keys.FLUID_TYPES, id, () -> {
+			return fluidType;
+		});
 		MaterialRegistration.add(Registries.FLUID, id, () -> {
 			ForgeFlowingFluid.Source fluid = new ForgeFlowingFluid.Source(properties);
 			still.set(fluid);
