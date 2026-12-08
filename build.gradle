@@ -1,0 +1,199 @@
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'idea'
+	id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group_id
+
+repositories {
+	mavenLocal()
+	maven {
+		url = "https://maven.parchmentmc.org"
+		name = "ParchmentMC"
+	}
+	maven {
+		url = "https://maven.latvian.dev/releases"
+		name = "Latvian Mods (KubeJS, Rhino)"
+	}
+	maven {
+		url = "https://cursemaven.com"
+	}
+	maven {
+		url = "https://modmaven.dev/"
+	}
+}
+
+base {
+	archivesName = mod_name
+}
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(21)
+	withSourcesJar()
+}
+
+neoForge {
+	version = project.neo_version
+
+	parchment {
+		mappingsVersion = mapping_version
+		minecraftVersion = minecraft_version
+	}
+	runs {
+		client {
+			client()
+
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+		}
+
+		server {
+			server()
+			programArgument '--nogui'
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+		}
+
+		gameTestServer {
+			type = "gameTestServer"
+			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+		}
+
+		data {
+			data()
+			programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+		}
+
+		configureEach {
+			systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+			logLevel = org.slf4j.event.Level.DEBUG
+		}
+	}
+
+	mods {
+		"${mod_id}" {
+			sourceSet(sourceSets.main)
+		}
+	}
+}
+
+sourceSets.main.resources {
+	srcDir 'src/generated/resources'
+}
+
+dependencies {
+	// Jei
+	compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei}")
+	compileOnly("mezz.jei:jei-${minecraft_version}-neoforge-api:${jei}")
+	compileOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei}")
+	runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei}")
+
+	// KubeJS
+	implementation("dev.latvian.mods:rhino-neoforge:${rhino}")
+	implementation("dev.latvian.mods:kubejs-neoforge:${kubejs}")
+	runtimeOnly("curse.maven:probejs-585406:8304356")
+
+	// Jade
+	implementation("curse.maven:jade-324717:8591319")
+
+	// Configured
+	runtimeOnly("curse.maven:configured-457570:7276577")
+
+	// Mekanism
+	compileOnly("mekanism:Mekanism:${mekanism}")
+
+	// Lomkok
+	compileOnly("org.projectlombok:lombok:1.18.36")
+	annotationProcessor("org.projectlombok:lombok:1.18.36")
+	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+	var replaceProperties = [
+			minecraft_version      : minecraft_version,
+			minecraft_version_range: minecraft_version_range,
+			neo_version            : neo_version,
+			neo_version_range      : neo_version_range,
+			loader_version_range   : loader_version_range,
+			mod_id                 : mod_id,
+			mod_name               : mod_name,
+			mod_license            : mod_license,
+			mod_version            : mod_version,
+			mod_authors            : mod_authors,
+			mod_description        : mod_description
+	]
+	inputs.properties replaceProperties
+	expand replaceProperties
+	from "src/main/templates"
+	into "build/generated/sources/modMetadata"
+}
+
+tasks.named('jar', Jar).configure {
+	archiveVersion = "${mod_version}-${minecraft_version}-neoforge"
+
+	manifest {
+		attributes([
+				"Specification-Title"     : mod_id,
+				"Specification-Vendor"    : mod_authors,
+				"Specification-Version"   : "1",
+				"Implementation-Title"    : project.name,
+				"Implementation-Version"  : project.jar.archiveVersion,
+				"Implementation-Vendor"   : mod_authors,
+				"Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+		])
+	}
+
+	finalizedBy 'reobfJar'
+}
+
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	/**
+	 * 用于ProbeJS联动
+	 * 可以直接将参数名裸露出去在ProbeJS生成的TS文件内显示
+	 * 裸露前:
+	 * static loadResource(arg0: string): ResourceLocation;
+	 * 裸露后:
+	 * static loadResource(path: string): ResourceLocation;
+	 */
+	options.compilerArgs << "-parameters"
+}
+
+idea {
+	module {
+		downloadSources = true
+		downloadJavadoc = true
+	}
+}
+
+// 发布凭据从 local.properties 读取, 该文件不入库
+def publishProperties = new Properties()
+def publishPropertiesFile = file("local.properties")
+if (publishPropertiesFile.exists()) {
+	publishPropertiesFile.withInputStream { publishProperties.load(it) }
+}
+
+publishing {
+	publications {
+		mavenJava(MavenPublication) {
+			artifactId = "material-core"
+			version = "${minecraft_version}-${mod_version}"
+			from components.java
+		}
+	}
+	repositories {
+		maven {
+			url = "https://maven.lirxowo.com/releases"
+			credentials {
+				username = publishProperties.getProperty("reposiliteUser", findProperty("reposiliteUser") as String)
+				password = publishProperties.getProperty("reposilitePassword", findProperty("reposilitePassword") as String)
+			}
+		}
+		mavenLocal()
+	}
+}
