@@ -48,16 +48,16 @@ repositories {
 }
 
 dependencies {
-	modImplementation fg.deobf("top.matcha:material-core:1.20.1-1.0.0")
+	modImplementation fg.deobf("top.matcha:material-core:1.0.0-1.20.1-forge")
 }
 ```
 
-发布的 jar 是重混淆产物, 方法名与开发环境不一致, 直接用 `modImplementation` 引入会在编译期报找不到方法, 必须经 `fg.deobf` 转换. 版本号取仓库 `maven-metadata.xml` 的 `release` 字段, 格式为 `<minecraft 版本>-<模组版本>`, 同一模组的不同游戏版本共用同一条路径.
+发布的 jar 是重混淆产物, 方法名与开发环境不一致, 直接用 `modImplementation` 引入会在编译期报找不到方法, 必须经 `fg.deobf` 转换. 版本号取仓库 `maven-metadata.xml` 的 `release` 字段, 格式为 `<模组版本>-<minecraft 版本>-<loader>`, 例如 `1.0.0-1.20.1-forge`. 同一模组的不同游戏版本共用同一条路径, 靠版本号区分.
 
 本库把 KubeJS, Mekanism, JEI 等声明为运行时依赖, 只在开发环境启动时解析, 不参与编译期传递. 引用 `compat.kubejs` 下的脚本侧 API 时需要自行声明 KubeJS. 若启动时因缺少上游仓库解析失败, 关闭依赖传递:
 
 ```groovy
-modImplementation(fg.deobf("top.matcha:material-core:1.20.1-1.0.0")) {
+modImplementation(fg.deobf("top.matcha:material-core:1.0.0-1.20.1-forge")) {
 	transitive = false
 }
 ```
