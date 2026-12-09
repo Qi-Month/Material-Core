@@ -8,25 +8,6 @@ plugins {
 version = mod_version
 group = mod_group_id
 
-repositories {
-	mavenLocal()
-	mavenCentral()
-	maven {
-		url = "https://maven.parchmentmc.org"
-		name = "ParchmentMC"
-	}
-	maven {
-		url = "https://maven.latvian.dev/releases"
-		name = "Latvian Mods (KubeJS, Rhino)"
-	}
-	maven {
-		url = "https://cursemaven.com"
-	}
-	maven {
-		url = "https://modmaven.dev/"
-	}
-}
-
 base {
 	archivesName = mod_name
 }
@@ -84,6 +65,28 @@ sourceSets.main.resources {
 	srcDir 'src/generated/resources'
 }
 
+repositories {
+	mavenLocal()
+	maven {
+		url = "https://maven.parchmentmc.org"
+		name = "ParchmentMC"
+	}
+	maven {
+		url = "https://maven.latvian.dev/releases"
+		name = "Latvian Mods (KubeJS, Rhino)"
+	}
+	maven {
+		url = "https://cursemaven.com"
+	}
+	maven {
+		url = "https://modmaven.dev/"
+	}
+	maven {
+		url = "https://jitpack.io"
+		name = "JitPack"
+	}
+}
+
 dependencies {
 	// Jei
 	compileOnly("mezz.jei:jei-${minecraft_version}-common-api:${jei}")
@@ -93,10 +96,7 @@ dependencies {
 
 	// KubeJS
 	implementation("dev.latvian.mods:rhino:${rhino}")
-	implementation("dev.latvian.mods:kubejs-neoforge:${kubejs}") {
-		// Rhino 已显式引入，其余运行库由 KubeJS 内嵌。
-		transitive = false
-	}
+	implementation("dev.latvian.mods:kubejs-neoforge:${kubejs}")
 	runtimeOnly("curse.maven:probejs-585406:8304356")
 
 	// Jade
@@ -111,6 +111,7 @@ dependencies {
 	// Lomkok
 	compileOnly("org.projectlombok:lombok:1.18.36")
 	annotationProcessor("org.projectlombok:lombok:1.18.36")
+	annotationProcessor('org.spongepowered:mixin:0.8.5:processor')
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -133,9 +134,11 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 	into "build/generated/sources/modMetadata"
 }
 
-tasks.named('jar', Jar).configure {
+tasks.withType(Jar).configureEach {
 	archiveVersion = "${mod_version}-${minecraft_version}-neoforge"
+}
 
+tasks.named('jar', Jar).configure {
 	manifest {
 		attributes([
 				"Specification-Title"     : mod_id,
@@ -154,14 +157,6 @@ neoForge.ideSyncTask generateModMetadata
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
-	/**
-	 * 用于ProbeJS联动
-	 * 可以直接将参数名裸露出去在ProbeJS生成的TS文件内显示
-	 * 裸露前:
-	 * static loadResource(arg0: string): ResourceLocation;
-	 * 裸露后:
-	 * static loadResource(path: string): ResourceLocation;
-	 */
 	options.compilerArgs << "-parameters"
 }
 
@@ -176,14 +171,16 @@ idea {
 def publishProperties = new Properties()
 def publishPropertiesFile = file("local.properties")
 if (publishPropertiesFile.exists()) {
-	publishPropertiesFile.withInputStream { publishProperties.load(it) }
+	publishPropertiesFile.withInputStream {
+		publishProperties.load(it)
+	}
 }
 
 publishing {
 	publications {
 		mavenJava(MavenPublication) {
 			artifactId = "material-core"
-			version = "${minecraft_version}-${mod_version}"
+			version = "${mod_version}-${minecraft_version}-neoforge"
 			from components.java
 		}
 	}
