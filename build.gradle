@@ -148,7 +148,7 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.named('jar', Jar).configure {
-	archiveVersion = "${mod_version}-${minecraft_version}-forge"
+	archiveVersion = "${minecraft_version}-${mod_version}"
 
 	manifest {
 		attributes([
