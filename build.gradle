@@ -10,6 +10,7 @@ group = mod_group_id
 
 repositories {
 	mavenLocal()
+	mavenCentral()
 	maven {
 		url = "https://maven.parchmentmc.org"
 		name = "ParchmentMC"
@@ -91,8 +92,11 @@ dependencies {
 	runtimeOnly("mezz.jei:jei-${minecraft_version}-neoforge:${jei}")
 
 	// KubeJS
-	implementation("dev.latvian.mods:rhino-neoforge:${rhino}")
-	implementation("dev.latvian.mods:kubejs-neoforge:${kubejs}")
+	implementation("dev.latvian.mods:rhino:${rhino}")
+	implementation("dev.latvian.mods:kubejs-neoforge:${kubejs}") {
+		// Rhino 已显式引入，其余运行库由 KubeJS 内嵌。
+		transitive = false
+	}
 	runtimeOnly("curse.maven:probejs-585406:8304356")
 
 	// Jade
@@ -107,7 +111,6 @@ dependencies {
 	// Lomkok
 	compileOnly("org.projectlombok:lombok:1.18.36")
 	annotationProcessor("org.projectlombok:lombok:1.18.36")
-	annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
@@ -144,8 +147,6 @@ tasks.named('jar', Jar).configure {
 				"Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
 		])
 	}
-
-	finalizedBy 'reobfJar'
 }
 
 sourceSets.main.resources.srcDir generateModMetadata

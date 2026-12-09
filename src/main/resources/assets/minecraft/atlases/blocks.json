@@ -1,0 +1,12 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "material_core:fluid/molten/still"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "material_core:fluid/molten/flow"
+    }
+  ]
+}
